@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LIMØN8 — Bold Flavours, Bright Days!</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍋</text></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: #fffdf7;
+      color: #2d2d2d;
+      overflow-x: hidden;
+      cursor: default;
+    }
+    ::-webkit-scrollbar { width: 10px; }
+    ::-webkit-scrollbar-track { background: #fff8e7; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #facc15, #f97316, #22c55e);
+      border-radius: 10px;
+      border: 2px solid #fff8e7;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #eab308, #ea580c, #16a34a); }
+
+    /* ===== LOADING SCREEN ===== */
+    #loader {
+      position: fixed; inset: 0;
+      background: linear-gradient(135deg, #fff8e7 0%, #fef3c7 30%, #d9f99d 70%, #bbf7d0 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      z-index: 99999; transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-gif {
+      max-width: 280px; max-height: 280px; width: auto; height: auto;
+      border-radius: 20px;
+      box-shadow: 0 12px 48px rgba(250,204,21,0.3);
+    }
+    .loader-text {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem; color: #1a1a1a; margin-top: 24px;
+      letter-spacing: 2px;
+      animation: pulseText 1.5s ease-in-out infinite;
+    }
+    @keyframes pulseText {
+      0%,100% { opacity: 0.6; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    /* ===== FLOATING ELEMENTS ===== */
+    .floating-elements {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      overflow: hidden;
+    }
+    .float-item {
+      position: absolute; font-size: 30px; opacity: 0.15;
+      animation: floatAround 20s linear infinite;
+    }
+    .float-item:nth-child(1) { top: 10%; left: 5%; animation-delay: 0s; font-size: 40px; }
+    .float-item:nth-child(2) { top: 20%; right: 10%; animation-delay: -3s; font-size: 25px; }
+    .float-item:nth-child(3) { top: 50%; left: 2%; animation-delay: -7s; font-size: 35px; }
+    .float-item:nth-child(4) { top: 70%; right: 5%; animation-delay: -11s; font-size: 28px; }
+    .float-item:nth-child(5) { top: 40%; right: 3%; animation-delay: -15s; font-size: 32px; }
+    .float-item:nth-child(6) { bottom: 10%; left: 10%; animation-delay: -5s; font-size: 22px; }
+    .float-item:nth-child(7) { top: 85%; left: 50%; animation-delay: -9s; font-size: 26px; }
+    .float-item:nth-child(8) { top: 5%; left: 40%; animation-delay: -13s; font-size: 30px; }
+    .float-item:nth-child(9) { top: 60%; right: 15%; animation-delay: -2s; font-size: 20px; }
+    .float-item:nth-child(10) { top: 30%; left: 60%; animation-delay: -18s; font-size: 36px; }
+    @keyframes floatAround {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      25% { transform: translate(30px, -40px) rotate(90deg) scale(1.1); }
+      50% { transform: translate(-20px, 20px) rotate(180deg) scale(0.9); }
+      75% { transform: translate(40px, 30px) rotate(270deg) scale(1.05); }
+      100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+    }
+
+    /* ===== NAVBAR ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 40px;
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: 1000;
+      transition: all 0.4s ease;
+      border-bottom: 2px solid rgba(250,204,21,0.2);
+    }
+    nav.scrolled { box-shadow: 0 8px 40px rgba(0,0,0,0.08); padding: 8px 40px; }
+    .nav-logo {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex; align-items: center; gap: 8px;
+      cursor: pointer;
+    }
+    .nav-logo span { font-size: 1.6rem; -webkit-text-fill-color: initial; }
+    .nav-links {
+      display: flex; list-style: none; gap: 6px;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none; color: #2d2d2d; font-weight: 700;
+      font-size: 0.9rem; padding: 8px 18px; border-radius: 50px;
+      transition: all 0.3s ease; position: relative;
+    }
+    .nav-links a:hover {
+      background: linear-gradient(135deg, #fef08a, #fde68a);
+      color: #1a1a1a; transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(250,204,21,0.35);
+    }
+    .nav-order {
+      background: linear-gradient(135deg, #facc15, #f97316) !important;
+      color: #fff !important; padding: 10px 24px !important;
+      border-radius: 50px !important;
+      box-shadow: 0 4px 20px rgba(250,204,21,0.4);
+      animation: pulseOrder 2s ease-in-out infinite;
+    }
+    .nav-order:hover {
+      transform: translateY(-3px) !important;
+      box-shadow: 0 8px 30px rgba(249,115,22,0.5) !important;
+    }
+    @keyframes pulseOrder {
+      0%,100% { box-shadow: 0 4px 20px rgba(250,204,21,0.4); }
+      50% { box-shadow: 0 4px 30px rgba(249,115,22,0.6); }
+    }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px; cursor: pointer;
+      padding: 5px; z-index: 1001; background: none; border: none;
+    }
+    .hamburger span {
+      width: 28px; height: 3px; background: #2d2d2d; border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 6px); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -6px); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 120px 40px 60px; position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #fff8e7 0%, #fef9c3 30%, #dcfce7 70%, #e0f2fe 100%);
+    }
+    .hero-blob {
+      position: absolute; width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(250,204,21,0.15), transparent 70%);
+      top: -100px; right: -150px; animation: blobPulse 8s ease-in-out infinite;
+    }
+    .hero-blob-2 {
+      position: absolute; width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,197,94,0.12), transparent 70%);
+      bottom: -100px; left: -100px; animation: blobPulse 10s ease-in-out infinite reverse;
+    }
+    @keyframes blobPulse {
+      0%,100% { transform: scale(1) translate(0,0); }
+      50% { transform: scale(1.15) translate(20px, -20px); }
+    }
+    .hero-content {
+      max-width: 1200px; width: 100%; display: grid;
+      grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+      position: relative; z-index: 2;
+    }
+    .hero-text { position: relative; }
+    .hero-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #fff; font-weight: 800; font-size: 0.85rem;
+      padding: 6px 18px; border-radius: 50px; margin-bottom: 16px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .hero h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 4rem; line-height: 1.1; margin-bottom: 16px;
+      background: linear-gradient(135deg, #1a1a1a 30%, #f97316 70%, #facc15);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 1.15rem; color: #555; line-height: 1.7; margin-bottom: 32px;
+      max-width: 480px;
+    }
+    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn {
+      padding: 14px 36px; border-radius: 60px; font-weight: 800;
+      font-size: 1rem; border: none; cursor: pointer;
+      transition: all 0.3s ease; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: 'Nunito', sans-serif;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #fff; box-shadow: 0 8px 30px rgba(250,204,21,0.4);
+    }
+    .btn-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(249,115,22,0.5);
+    }
+    .btn-secondary {
+      background: #fff; color: #2d2d2d;
+      border: 2px solid rgba(0,0,0,0.08);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    .btn-secondary:hover {
+      transform: translateY(-4px);
+      border-color: #facc15;
+      box-shadow: 0 8px 30px rgba(250,204,21,0.25);
+    }
+    .hero-visual {
+      position: relative; display: flex; align-items: center; justify-content: center;
+    }
+    .hero-lemonade-glass {
+      font-size: 220px; line-height: 1;
+      animation: floatGlass 6s ease-in-out infinite;
+      filter: drop-shadow(0 20px 60px rgba(250,204,21,0.3));
+      position: relative;
+    }
+    @keyframes floatGlass {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      25% { transform: translateY(-15px) rotate(0deg); }
+      50% { transform: translateY(0) rotate(2deg); }
+      75% { transform: translateY(-10px) rotate(0deg); }
+    }
+    .hero-float-lemon {
+      position: absolute; font-size: 50px;
+      animation: heroFloat 4s ease-in-out infinite;
+    }
+    .hero-float-lemon:nth-child(2) { top: 0; right: 20%; animation-delay: -1s; font-size: 40px; }
+    .hero-float-lemon:nth-child(3) { bottom: 10%; left: 0; animation-delay: -2.5s; font-size: 35px; }
+    .hero-float-lemon:nth-child(4) { top: 20%; left: 10%; animation-delay: -3.5s; font-size: 28px; }
+    @keyframes heroFloat {
+      0%,100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+      50% { transform: translateY(-20px) rotate(15deg); opacity: 1; }
+    }
+
+    /* ===== SECTION TITLES ===== */
+    .section {
+      padding: 100px 40px; position: relative;
+    }
+    .section-title {
+      text-align: center; margin-bottom: 60px;
+    }
+    .section-title h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2.8rem; margin-bottom: 12px;
+      background: linear-gradient(135deg, #1a1a1a, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .section-title p {
+      color: #777; font-size: 1.1rem; max-width: 500px; margin: 0 auto;
+    }
+    .section-tag {
+      display: inline-block;
+      background: linear-gradient(135deg, #fef08a, #fde68a);
+      color: #92400e; font-weight: 700; font-size: 0.8rem;
+      padding: 4px 14px; border-radius: 50px; margin-bottom: 10px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+
+    /* ===== FLAVOURS ===== */
+    .flavours { background: #fffdf7; }
+    .flavours-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px; max-width: 1200px; margin: 0 auto;
+    }
+    .flavour-card {
+      background: #fff; border-radius: 24px; padding: 36px 28px;
+      text-align: center; cursor: pointer;
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative; overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+    .flavour-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(250,204,21,0.08));
+      opacity: 0; transition: opacity 0.5s ease;
+    }
+    .flavour-card:hover::before { opacity: 1; }
+    .flavour-card:hover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+    }
+    .flavour-icon { font-size: 64px; margin-bottom: 16px; display: block; }
+    .flavour-card h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.5rem; margin-bottom: 8px; position: relative; z-index: 1;
+    }
+    .flavour-card p {
+      color: #777; font-size: 0.95rem; position: relative; z-index: 1;
+    }
+    .flavour-card .flavour-bg {
+      position: absolute; top: -30px; right: -30px; width: 100px; height: 100px;
+      border-radius: 50%; opacity: 0.1; transition: all 0.5s ease;
+    }
+    .flavour-card:hover .flavour-bg {
+      width: 150%; height: 150%; top: -50%; right: -50%;
+    }
+
+    /* ===== GREEN JUICES ===== */
+    .green-juices {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7, #bbf7d0);
+    }
+    .juices-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px; max-width: 1100px; margin: 0 auto;
+    }
+    .juice-card {
+      background: rgba(255,255,255,0.35);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255,255,255,0.5);
+      border-radius: 20px; padding: 32px 20px; text-align: center;
+      transition: all 0.4s ease; cursor: pointer;
+      position: relative; overflow: hidden;
+    }
+    .juice-card:hover {
+      transform: translateY(-8px) scale(1.03);
+      background: rgba(255,255,255,0.55);
+      box-shadow: 0 16px 48px rgba(34,197,94,0.2);
+      border-color: rgba(34,197,94,0.3);
+    }
+    .juice-icon { font-size: 52px; margin-bottom: 12px; display: block; }
+    .juice-card h4 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.3rem; color: #166534; margin-bottom: 4px;
+    }
+    .juice-card .juice-price {
+      font-weight: 800; color: #15803d; font-size: 1.2rem;
+    }
+    .juice-leaf {
+      position: absolute; font-size: 20px; opacity: 0.2;
+      animation: leafFloat 6s ease-in-out infinite;
+    }
+    .juice-card:nth-child(1) .juice-leaf { top: -5px; right: -5px; animation-delay: 0s; }
+    .juice-card:nth-child(2) .juice-leaf { bottom: -5px; left: -5px; animation-delay: -1.5s; }
+    .juice-card:nth-child(3) .juice-leaf { top: -5px; left: -5px; animation-delay: -3s; }
+    .juice-card:nth-child(4) .juice-leaf { bottom: -5px; right: -5px; animation-delay: -4.5s; }
+    .juice-card:nth-child(5) .juice-leaf { top: 50%; left: -5px; animation-delay: -2s; }
+    @keyframes leafFloat {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(20deg); }
+    }
+
+    /* ===== SNACKS ===== */
+    .snacks {
+      background: linear-gradient(180deg, #fff8e7 0%, #fffdf7 100%);
+      position: relative;
+    }
+    .snacks::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 60px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 60'%3E%3Cpath d='M0,30 C200,0 400,60 600,30 C800,0 1000,60 1200,30 L1200,0 L0,0 Z' fill='%23f0fdf4'/%3E%3C/svg%3E") no-repeat;
+      background-size: cover;
+    }
+    .snacks-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px; max-width: 1100px; margin: 0 auto;
+    }
+    .snack-card {
+      background: #fff; border-radius: 20px; padding: 28px 20px;
+      text-align: center; cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.05);
+      border: 1px solid rgba(0,0,0,0.04);
+      position: relative;
+    }
+    .snack-card:hover {
+      transform: translateY(-10px) rotate(-2deg);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+    }
+    .snack-card:nth-child(even):hover { transform: translateY(-10px) rotate(2deg); }
+    .snack-icon { font-size: 60px; margin-bottom: 12px; display: block; }
+    .snack-card h4 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.3rem; color: #1a1a1a; margin-bottom: 4px;
+    }
+    .snack-card p { color: #777; font-size: 0.85rem; margin-bottom: 8px; }
+    .snack-price {
+      font-weight: 800; color: #f97316; font-size: 1.1rem;
+    }
+
+    /* ===== ABOUT ===== */
+    .about {
+      background: linear-gradient(135deg, #fff8e7, #fef3c7, #fffdf7);
+    }
+    .about-content {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px;
+      align-items: center;
+    }
+    .about-image {
+      font-size: 200px; text-align: center;
+      animation: floatGlass 7s ease-in-out infinite;
+    }
+    .about-text h3 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem; margin-bottom: 16px;
+    }
+    .about-text p {
+      color: #555; line-height: 1.8; margin-bottom: 16px;
+    }
+    .about-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      margin-top: 32px;
+    }
+    .stat-item {
+      text-align: center; padding: 16px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 16px; border: 1px solid rgba(0,0,0,0.04);
+    }
+    .stat-number {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { color: #777; font-size: 0.85rem; font-weight: 600; }
+
+    /* ===== REVIEWS ===== */
+    .reviews {
+      background: linear-gradient(135deg, #e0f2fe, #f0fdf4, #fef9c3);
+    }
+    .reviews-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px; max-width: 1100px; margin: 0 auto;
+    }
+    .review-card {
+      background: rgba(255,255,255,0.6);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.8);
+      border-radius: 24px; padding: 32px; text-align: center;
+      transition: all 0.4s ease;
+    }
+    .review-card:hover {
+      transform: translateY(-6px);
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.06);
+    }
+    .review-avatar { font-size: 52px; margin-bottom: 12px; display: block; }
+    .review-stars { color: #facc15; font-size: 1.1rem; margin-bottom: 12px; }
+    .review-card p { color: #555; line-height: 1.6; font-size: 0.95rem; }
+    .review-name { font-weight: 700; color: #1a1a1a; margin-top: 12px; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background: #1a1a1a; color: #fff; padding: 60px 40px 30px;
+      position: relative;
+    }
+    footer::before {
+      content: ''; position: absolute; top: -2px; left: 0; right: 0;
+      height: 8px;
+      background: linear-gradient(90deg, #facc15, #f97316, #22c55e, #38bdf8, #a855f7);
+    }
+    .footer-content {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1.5fr;
+      gap: 40px;
+    }
+    .footer-brand .nav-logo { margin-bottom: 12px; }
+    .footer-brand p { color: #aaa; font-size: 0.9rem; line-height: 1.6; }
+    .footer-social { display: flex; gap: 12px; margin-top: 20px; }
+    .footer-social a {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: rgba(255,255,255,0.1); display: flex;
+      align-items: center; justify-content: center;
+      color: #fff; text-decoration: none; font-size: 1.1rem;
+      transition: all 0.3s ease;
+    }
+    .footer-social a:hover {
+      background: linear-gradient(135deg, #facc15, #f97316);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(250,204,21,0.3);
+    }
+    .footer h4 {
+      font-family: 'Baloo 2', cursive;
+      font-size: 1.2rem; margin-bottom: 16px;
+    }
+    .footer-links { list-style: none; }
+    .footer-links li { margin-bottom: 10px; }
+    .footer-links a {
+      color: #aaa; text-decoration: none; transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+    .footer-links a:hover { color: #facc15; padding-left: 4px; }
+    .footer-newsletter form {
+      display: flex; gap: 8px; margin-top: 12px;
+    }
+    .footer-newsletter input {
+      flex: 1; padding: 10px 16px; border-radius: 50px;
+      border: none; background: rgba(255,255,255,0.1);
+      color: #fff; font-family: 'Nunito', sans-serif;
+      outline: none; transition: all 0.3s ease;
+    }
+    .footer-newsletter input::placeholder { color: #888; }
+    .footer-newsletter input:focus { background: rgba(255,255,255,0.15); }
+    .footer-newsletter button {
+      padding: 10px 20px; border-radius: 50px; border: none;
+      background: linear-gradient(135deg, #facc15, #f97316);
+      color: #fff; font-weight: 700; cursor: pointer;
+      transition: all 0.3s ease; font-family: 'Nunito', sans-serif;
+    }
+    .footer-newsletter button:hover { transform: scale(1.05); }
+    .footer-bottom {
+      text-align: center; padding-top: 30px; margin-top: 40px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      color: #666; font-size: 0.85rem;
+    }
+
+    /* ===== SCROLL REVEAL ===== */
+    .reveal { opacity: 0; transform: translateY(40px); transition: all 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 968px) {
+      .hero-content { grid-template-columns: 1fr; text-align: center; }
+      .hero p { margin: 0 auto 32px; }
+      .hero-buttons { justify-content: center; }
+      .hero-lemonade-glass { font-size: 150px; }
+      .about-content { grid-template-columns: 1fr; text-align: center; }
+      .about-image { font-size: 120px; }
+      .footer-content { grid-template-columns: 1fr 1fr; }
+      .section-title h2 { font-size: 2.2rem; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 12px 20px; }
+      .nav-links {
+        position: fixed; top: 0; right: -100%; width: 80%; max-width: 320px;
+        height: 100vh; background: rgba(255,255,255,0.98);
+        backdrop-filter: blur(20px);
+        flex-direction: column; padding: 80px 30px 30px;
+        transition: right 0.4s ease; gap: 8px; box-shadow: -10px 0 40px rgba(0,0,0,0.08);
+      }
+      .nav-links.active { right: 0; }
+      .nav-links a { font-size: 1rem; padding: 12px 20px; width: 100%; }
+      .hamburger { display: flex; }
+      .hero h1 { font-size: 2.8rem; }
+      .hero-lemonade-glass { font-size: 120px; }
+      .section { padding: 60px 20px; }
+      .flavours-grid, .reviews-grid { grid-template-columns: 1fr; }
+      .about-stats { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-number { font-size: 1.5rem; }
+      .footer-content { grid-template-columns: 1fr; gap: 30px; }
+      .juices-grid, .snacks-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 480px) {
+      .hero h1 { font-size: 2rem; }
+      .hero-lemonade-glass { font-size: 90px; }
+      .hero { padding: 100px 16px 40px; }
+      .section-title h2 { font-size: 1.8rem; }
+      .btn { padding: 12px 24px; font-size: 0.9rem; }
+      .nav-logo { font-size: 1.4rem; }
+      .juices-grid, .snacks-grid { grid-template-columns: 1fr; }
+    }
+
+    .menu-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+      z-index: 999; opacity: 0; visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .menu-overlay.active { opacity: 1; visibility: visible; }
+
+    /* Smooth scroll offset for anchor links */
+    .scroll-offset { scroll-margin-top: 80px; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOADING SCREEN ===== -->
+  <div id="loader">
+    <img class="loader-gif" src="Loading Gif.gif" alt="Loading..." />
+    <div class="loader-text">Squeezing Fresh Flavours...</div>
+  </div>
+
+  <!-- ===== FLOATING ELEMENTS ===== -->
+  <div class="floating-elements">
+    <div class="float-item">🍋</div>
+    <div class="float-item">🍊</div>
+    <div class="float-item">🍓</div>
+    <div class="float-item">🫐</div>
+    <div class="float-item">🌿</div>
+    <div class="float-item">🧊</div>
+    <div class="float-item">🍃</div>
+    <div class="float-item">🍉</div>
+    <div class="float-item">🍏</div>
+    <div class="float-item">🌟</div>
+  </div>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav id="navbar">
+    <div class="nav-logo">
+      🍋 LIMØN8
+    </div>
+    <div class="menu-overlay" id="menuOverlay"></div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#home" onclick="closeMenu()">Home</a></li>
+      <li><a href="#flavours" onclick="closeMenu()">Flavours</a></li>
+      <li><a href="#juices" onclick="closeMenu()">Green Juices</a></li>
+      <li><a href="#snacks" onclick="closeMenu()">Chips</a></li>
+      <li><a href="#about" onclick="closeMenu()">About</a></li>
+      <li><a href="#contact" onclick="closeMenu()">Contact</a></li>
+    </ul>
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero scroll-offset" id="home">
+    <div class="hero-blob"></div>
+    <div class="hero-blob-2"></div>
+    <div class="hero-content">
+      <div class="hero-text reveal">
+        <div class="hero-badge">🍋 Fresh & Handmade</div>
+        <h1>BOLD FLAVOURS<br/>— BRIGHT DAYS!</h1>
+        <p>Fresh lemonade, tropical juices, and crunchy snacks made to brighten your day.</p>
+        <div class="hero-buttons">
+          <a href="#flavours" class="btn btn-primary"><i class="fas fa-eye"></i> View Menu</a>
+        </div>
+      </div>
+      <div class="hero-visual reveal">
+        <div class="hero-lemonade-glass">🥤</div>
+        <div class="hero-float-lemon">🍋</div>
+        <div class="hero-float-lemon">🧊</div>
+        <div class="hero-float-lemon">🍋</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FLAVOURS ===== -->
+  <section class="section flavours scroll-offset" id="flavours">
+    <div class="section-title reveal">
+      <span class="section-tag">🍋 Our Flavours</span>
+      <h2>Lemonade Flavours</h2>
+      <p>Hand-squeezed with love, every sip is a burst of sunshine.</p>
+    </div>
+    <div class="flavours-grid">
+      <div class="flavour-card reveal" style="transition-delay:0s">
+        <div class="flavour-bg" style="background:#fef08a;"></div>
+        <span class="flavour-icon">🍋</span>
+        <h3>Classic</h3>
+        <p>Sweet & Fresh — the original sunshine in a cup.</p>
+      </div>
+      <div class="flavour-card reveal" style="transition-delay:0.1s">
+        <div class="flavour-bg" style="background:#fecaca;"></div>
+        <span class="flavour-icon">🍓</span>
+        <h3>Strawberry</h3>
+        <p>"Berry" Delicious — ripe strawberries meet zesty lemon.</p>
+      </div>
+      <div class="flavour-card reveal" style="transition-delay:0.2s">
+        <div class="flavour-bg" style="background:#bbf7d0;"></div>
+        <span class="flavour-icon">🌿</span>
+        <h3>Mint</h3>
+        <p>Cool Refreshing — garden mint with a citrus twist.</p>
+      </div>
+      <div class="flavour-card reveal" style="transition-delay:0.3s">
+        <div class="flavour-bg" style="background:#fed7aa;"></div>
+        <span class="flavour-icon">🫚</span>
+        <h3>Ginger</h3>
+        <p>A Spicy Twist — warming ginger, zingy lemon.</p>
+      </div>
+      <div class="flavour-card reveal" style="transition-delay:0.4s">
+        <div class="flavour-bg" style="background:#bfdbfe;"></div>
+        <span class="flavour-icon">🫐</span>
+        <h3>Blueberry</h3>
+        <p>Bright Delight — antioxidant-packed berry bliss.</p>
+      </div>
+      <div class="flavour-card reveal" style="transition-delay:0.5s">
+        <div class="flavour-bg" style="background:#e9d5ff;"></div>
+        <span class="flavour-icon">❓</span>
+        <h3>Mystery</h3>
+        <p>Weekly Surprise — try it if you dare!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GREEN JUICES ===== -->
+  <section class="section green-juices scroll-offset" id="juices">
+    <div class="section-title reveal">
+      <span class="section-tag">🥬 Green Goodness</span>
+      <h2>Green Juices</h2>
+      <p>Pure, pressed, and packed with greens — $9 each.</p>
+    </div>
+    <div class="juices-grid">
+      <div class="juice-card reveal">
+        <span class="juice-leaf">🌿</span>
+        <span class="juice-icon">🍏</span>
+        <h4>Green Apple</h4>
+        <span class="juice-price">$9</span>
+      </div>
+      <div class="juice-card reveal" style="transition-delay:0.1s">
+        <span class="juice-leaf">🌿</span>
+        <span class="juice-icon">🥬</span>
+        <h4>Spinach Juice</h4>
+        <span class="juice-price">$9</span>
+      </div>
+      <div class="juice-card reveal" style="transition-delay:0.2s">
+        <span class="juice-leaf">🌿</span>
+        <span class="juice-icon">🥦</span>
+        <h4>Kale Juice</h4>
+        <span class="juice-price">$9</span>
+      </div>
+      <div class="juice-card reveal" style="transition-delay:0.3s">
+        <span class="juice-leaf">🌿</span>
+        <span class="juice-icon">🥒</span>
+        <h4>Cucumber Juice</h4>
+        <span class="juice-price">$9</span>
+      </div>
+      <div class="juice-card reveal" style="transition-delay:0.4s">
+        <span class="juice-leaf">🌿</span>
+        <span class="juice-icon">🌱</span>
+        <h4>Celery Juice</h4>
+        <span class="juice-price">$9</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SNACKS ===== -->
+  <section class="section snacks scroll-offset" id="snacks">
+    <div class="section-title reveal">
+      <span class="section-tag">🥔 Crunchy Goodness</span>
+      <h2>Chips & Snacks</h2>
+      <p>Perfectly crunchy, perfectly paired with your drink.</p>
+    </div>
+    <div class="snacks-grid">
+      <div class="snack-card reveal">
+        <span class="snack-icon">🥔</span>
+        <h4>Classic Chips</h4>
+        <p>Golden, crispy, perfectly salted.</p>
+        <span class="snack-price">$4</span>
+      </div>
+      <div class="snack-card reveal" style="transition-delay:0.1s">
+        <span class="snack-icon">🌶️</span>
+        <h4>Spicy Chips</h4>
+        <p>Fire-roasted with a chili kick.</p>
+        <span class="snack-price">$5</span>
+      </div>
+      <div class="snack-card reveal" style="transition-delay:0.2s">
+        <span class="snack-icon">🍋</span>
+        <h4>Lime Chips</h4>
+        <p>Zesty lime with a sea salt finish.</p>
+        <span class="snack-price">$5</span>
+      </div>
+      <div class="snack-card reveal" style="transition-delay:0.3s">
+        <span class="snack-icon">🔥</span>
+        <h4>BBQ Chips</h4>
+        <p>Smoky, sweet, bold barbecue.</p>
+        <span class="snack-price">$5</span>
+      </div>
+      <div class="snack-card reveal" style="transition-delay:0.4s">
+        <span class="snack-icon">🧀</span>
+        <h4>Nacho Chips</h4>
+        <p>Cheesy crunch with every bite.</p>
+        <span class="snack-price">$6</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section about scroll-offset" id="about">
+    <div class="section-title reveal">
+      <span class="section-tag">💛 Our Story</span>
+      <h2>About LIMØN8</h2>
+      <p>Born from a love of bold flavours and summer energy.</p>
+    </div>
+    <div class="about-content">
+      <div class="about-image reveal">🍋</div>
+      <div class="about-text reveal">
+        <h3>Fresh. Bold. Unforgettable.</h3>
+        <p>LIMØN8 started with a simple idea — take the freshest lemons, squeeze them with passion, and serve drinks that make people smile. Every batch is handcrafted with real fruit, natural ingredients, and a whole lot of love.</p>
+        <p>We're not just a lemonade stand — we're a vibe. Tropical beats, neon colours, and a community that lives for bold flavours and bright days. Whether you're craving a classic lemonade, a green juice boost, or a crunchy snack to go with it, LIMØN8 is your spot.</p>
+        <div class="about-stats">
+          <div class="stat-item">
+            <div class="stat-number counter" data-target="50">0</div>
+            <div class="stat-label">Flavours</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number counter" data-target="15">0</div>
+            <div class="stat-label">Stores</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number counter" data-target="10">0</div>
+            <div class="stat-label">Cities</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section class="section reviews scroll-offset" id="menu">
+    <div class="section-title reveal">
+      <span class="section-tag">⭐ What They Say</span>
+      <h2>Customer Reviews</h2>
+      <p>The people have spoken — and they're thirsty for more.</p>
+    </div>
+    <div class="reviews-grid">
+      <div class="review-card reveal">
+        <span class="review-avatar">😎</span>
+        <div class="review-stars">★★★★★</div>
+        <p>"This place feels like summer in a cup! The mystery flavour is always a fun surprise."</p>
+        <div class="review-name">— Jamie L.</div>
+      </div>
+      <div class="review-card reveal" style="transition-delay:0.1s">
+        <span class="review-avatar">🤩</span>
+        <div class="review-stars">★★★★★</div>
+        <p>"Best lemonade ever. I drive 20 minutes just for the Strawberry one. No regrets."</p>
+        <div class="review-name">— Maya T.</div>
+      </div>
+      <div class="review-card reveal" style="transition-delay:0.2s">
+        <span class="review-avatar">🙌</span>
+        <div class="review-stars">★★★★★</div>
+        <p>"LIMØN8 is my happy place. The green juice + lime chips combo is *chef's kiss*."</p>
+        <div class="review-name">— Alex R.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer id="contact" class="scroll-offset">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <div class="nav-logo">🍋 LIMØN8</div>
+        <p>Bold flavours, bright days. Freshly squeezed happiness since day one.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" aria-label="Snapchat"><i class="fab fa-snapchat"></i></a>
+        </div>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#flavours">Flavours</a></li>
+          <li><a href="#juices">Green Juices</a></li>
+          <li><a href="#snacks">Chips</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <ul class="footer-links">
+          <li><a href="tel:+1234567890"><i class="fas fa-phone"></i> +1 (234) 567-890</a></li>
+          <li><a href="mailto:hello@limon8.com"><i class="fas fa-envelope"></i> hello@limon8.com</a></li>
+          <li><i class="fas fa-map-marker-alt"></i> 82 Tropical Ave, Miami</li>
+          <li><i class="fas fa-clock"></i> Mon–Sun: 8AM – 10PM</li>
+        </ul>
+      </div>
+      <div class="footer-newsletter">
+        <h4>Stay Fresh</h4>
+        <p style="color:#aaa;font-size:0.85rem;margin-bottom:4px;">Get deals & new flavours first.</p>
+        <form onsubmit="event.preventDefault(); alert('Thanks for subscribing! 🍋');">
+          <input type="email" placeholder="Your email" required />
+          <button type="submit"><i class="fas fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      © 2025 LIMØN8. All rights reserved. Made with 🍋 and good vibes.
+    </div>
+  </footer>
+
+  <script>
+    // ===== LOADING SCREEN =====
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 2500);
+    });
+
+    // ===== NAVBAR =====
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.getElementById('navLinks');
+    const menuOverlay = document.getElementById('menuOverlay');
+
+    hamburger.addEventListener('click', () => {
+      hamburger.classList.toggle('active');
+      navLinks.classList.toggle('active');
+      menuOverlay.classList.toggle('active');
+      document.body.style.overflow = navLinks.classList.contains('active') ? 'hidden' : '';
+    });
+
+    menuOverlay.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      navLinks.classList.remove('active');
+      menuOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    });
+
+    function closeMenu() {
+      hamburger.classList.remove('active');
+      navLinks.classList.remove('active');
+      menuOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // ===== SCROLL EFFECTS =====
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 50);
+    });
+
+    // ===== SCROLL REVEAL =====
+    const revealElements = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    revealElements.forEach(el => observer.observe(el));
+
+    // ===== ANIMATED COUNTERS =====
+    const counterElements = document.querySelectorAll('.counter');
+    const counterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const el = entry.target;
+          const target = parseInt(el.dataset.target);
+          let current = 0;
+          const increment = Math.ceil(target / 40);
+          const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+              current = target;
+              clearInterval(timer);
+            }
+            el.textContent = current + '+';
+          }, 50);
+          counterObserver.unobserve(el);
+        }
+      });
+    }, { threshold: 0.5 });
+
+    counterElements.forEach(el => counterObserver.observe(el));
+
+    // ===== SMOOTH SCROLL FOR ANCHOR LINKS =====
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const href = this.getAttribute('href');
+        if (href === '#') return;
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // ===== TILT EFFECT ON SNACK CARDS =====
+    document.querySelectorAll('.snack-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 10;
+        const rotateY = (centerX - x) / 10;
+        card.style.transform = `perspective(600px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  </script>
+</body>
+</html>
